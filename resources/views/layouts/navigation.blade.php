@@ -1,100 +1,123 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
-    <!-- Primary Navigation Menu -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                </div>
+@php
+    $user = Auth::user();
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
-                </div>
-            </div>
+    $tautan = function (string $nama) {
+        return Route::has($nama) ? route($nama) : '#';
+    };
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+    $icons = [
+        'home'      => 'M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10',
+        'room'      => 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4',
+        'flask'     => 'M9 3h6M10 3v6.5L5 19a1.5 1.5 0 001.3 2.2h11.4A1.5 1.5 0 0019 19l-5-9.5V3',
+        'clipboard' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6M9 12h6M9 16h4',
+        'user'      => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0',
+        'logout'    => 'M17 16l4-4m0 0l-4-4m4 4H9m4 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1',
+    ];
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+    if ($user->isAdmin()) {
+        $peranLabel = 'Admin';
+        $menu = [
+            ['label' => 'Dashboard',  'href' => $tautan('dashboard'),              'active' => request()->routeIs('dashboard'),          'icon' => 'home'],
+            ['label' => 'Data Ruang', 'href' => $tautan('admin.ruang.index'),      'active' => request()->routeIs('admin.ruang.*'),      'icon' => 'room'],
+            ['label' => 'Data Alat',  'href' => $tautan('admin.alat.index'),       'active' => request()->routeIs('admin.alat.*'),       'icon' => 'flask'],
+            ['label' => 'Peminjaman', 'href' => $tautan('admin.peminjaman.index'), 'active' => request()->routeIs('admin.peminjaman.*'), 'icon' => 'clipboard'],
+        ];
+    } else {
+        $peranLabel = 'Mahasiswa';
+        $menu = [
+            ['label' => 'Dashboard',  'href' => $tautan('dashboard'),        'active' => request()->routeIs('dashboard'),        'icon' => 'home'],
+            ['label' => 'Ruang',      'href' => $tautan('ruang.index'),      'active' => request()->routeIs('ruang.*'),          'icon' => 'room'],
+            ['label' => 'Alat',       'href' => $tautan('alat.index'),       'active' => request()->routeIs('alat.*'),           'icon' => 'flask'],
+            ['label' => 'Peminjaman', 'href' => $tautan('peminjaman.index'), 'active' => request()->routeIs('peminjaman.*'),    'icon' => 'clipboard'],
+        ];
+    }
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+    $halamanAktif = collect($menu)->firstWhere('active', true)['label']
+        ?? (request()->routeIs('profile.*') ? 'Profil' : 'Dashboard');
+@endphp
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+<div x-show="sidebarOpen" x-transition.opacity style="display: none;"
+     @click="sidebarOpen = false"
+     class="fixed inset-0 z-30 bg-black/50 lg:hidden"></div>
 
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+<aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+       class="fixed inset-y-0 left-0 z-40 flex w-60 flex-col bg-[#102B50] text-white transition-transform duration-200 lg:translate-x-0">
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+    <div class="flex h-16 items-center justify-between px-5">
+        <a href="{{ $tautan('dashboard') }}">
+            <img src="{{ asset('images/labora-logo.png') }}" alt="LABORA" class="h-8 w-auto">
+        </a>
+        <button type="button" @click="sidebarOpen = false"
+                class="rounded p-1 text-blue-100 hover:bg-white/10 lg:hidden" aria-label="Tutup menu">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" />
+            </svg>
+        </button>
+    </div>
+
+    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        @foreach ($menu as $item)
+            <a href="{{ $item['href'] }}"
+               @if ($item['active']) aria-current="page" @endif
+               class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition
+                      {{ $item['active'] ? 'bg-blue-600 text-white' : 'text-blue-100/80 hover:bg-white/10 hover:text-white' }}">
+                <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <path d="{{ $icons[$item['icon']] }}" />
+                </svg>
+                {{ $item['label'] }}
+            </a>
+        @endforeach
+    </nav>
+
+    <div class="border-t border-white/10 p-4">
+        <p class="truncate text-sm font-semibold">{{ $user->name }}</p>
+        <p class="truncate text-xs text-blue-200/80">{{ $user->email }}</p>
+
+        <div class="mt-3 space-y-1">
+            @if (Route::has('profile.edit'))
+                <a href="{{ route('profile.edit') }}"
+                   class="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition
+                          {{ request()->routeIs('profile.*') ? 'bg-blue-600 text-white' : 'text-blue-100/80 hover:bg-white/10 hover:text-white' }}">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="{{ $icons['user'] }}" />
                     </svg>
+                    Profil
+                </a>
+            @endif
+
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-blue-100/80 transition hover:bg-white/10 hover:text-white">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                        <path d="{{ $icons['logout'] }}" />
+                    </svg>
+                    Logout
                 </button>
-            </div>
+            </form>
         </div>
     </div>
+</aside>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
-        </div>
+<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 lg:ml-60 lg:px-8">
+    <div class="flex items-center gap-3">
+        <button type="button" @click="sidebarOpen = true"
+                class="rounded p-2 text-gray-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 lg:hidden"
+                aria-label="Buka menu">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+        </button>
 
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
+        <nav aria-label="Breadcrumb" class="text-sm">
+            <span class="font-semibold text-[#102B50]">LABORA</span>
+            <span class="mx-1 text-gray-400">/</span>
+            <span class="text-gray-600">{{ $halamanAktif }}</span>
+        </nav>
     </div>
-</nav>
+
+    <div class="text-right text-sm leading-tight">
+        <p class="font-medium text-gray-800">{{ $user->name }}</p>
+        <p class="text-xs text-gray-500">{{ $peranLabel }}</p>
+    </div>
+</header>

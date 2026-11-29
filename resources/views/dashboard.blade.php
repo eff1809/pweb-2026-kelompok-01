@@ -129,5 +129,52 @@
                 </table>
             </div>
         </section>
+
+        <section>
+            <h2 class="text-base font-semibold text-gray-900">
+                Akses Cepat
+            </h2>
+
+            <div class="mt-3 grid gap-px overflow-hidden rounded-md border border-gray-200 bg-gray-200 sm:grid-cols-3">
+                <a href="{{ route('ruang.index') }}"
+                   class="group block bg-white p-5 transition hover:bg-gray-50">
+                    <p class="flex items-center justify-between text-sm font-semibold text-[#102B50]">
+                        Ruang
+                        <span class="text-gray-400 transition group-hover:translate-x-1">
+                            →
+                        </span>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Lihat ruang laboratorium yang tersedia
+                    </p>
+                </a>
+
+                <a href="{{ route('alat.index') }}"
+                   class="group block bg-white p-5 transition hover:bg-gray-50">
+                    <p class="flex items-center justify-between text-sm font-semibold text-[#102B50]">
+                        Alat
+                        <span class="text-gray-400 transition group-hover:translate-x-1">
+                            →
+                        </span>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Lihat daftar alat yang bisa dipinjam
+                    </p>
+                </a>
+
+                <a href="{{ route('peminjaman.index') }}"
+                   class="group block bg-white p-5 transition hover:bg-gray-50">
+                    <p class="flex items-center justify-between text-sm font-semibold text-[#102B50]">
+                        Peminjaman
+                        <span class="text-gray-400 transition group-hover:translate-x-1">
+                            →
+                        </span>
+                    </p>
+                    <p class="mt-1 text-sm text-gray-500">
+                        Ajukan dan pantau peminjaman Anda
+                    </p>
+                </a>
+            </div>
+        </section>
     </div>
 </x-app-layout>

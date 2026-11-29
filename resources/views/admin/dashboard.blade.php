@@ -62,6 +62,39 @@
                 </div>
             @endforeach
         </section>
+        
+        @php
+            $grafikPeminjaman = [
+                'labels' => ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov'],
+                'values' => [12, 19, 15, 25, 20, 30],
+            ];
+        @endphp
 
+        <section class="rounded-md border border-gray-200 bg-white p-5">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900">
+                        Statistik Peminjaman
+                    </h2>
+                    <p class="text-sm text-gray-500">
+                        Jumlah peminjaman dalam 6 bulan terakhir
+                    </p>
+                </div>
+
+                <span class="text-xs font-medium text-gray-400">
+                    Juni – November 2026
+                </span>
+            </div>
+
+            <div class="mt-6 h-72">
+                <canvas
+                    id="grafik-peminjaman"
+                    data-labels='@json($grafikPeminjaman["labels"])'
+                    data-values='@json($grafikPeminjaman["values"])'
+                    aria-label="Grafik jumlah peminjaman dalam enam bulan terakhir"
+                    role="img"
+                ></canvas>
+            </div>
+        </section>
     </div>
 @endsection

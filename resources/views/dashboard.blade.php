@@ -56,5 +56,78 @@
             @endforeach
         </section>
 
+
+        @php
+            $terbaru = [
+                [
+                    'tanggal' => '29 Nov 2026',
+                    'waktu' => '09.00 - 11.00',
+                    'nama' => 'Laboratorium Komputer 1',
+                    'keperluan' => 'Praktikum Pemrograman Web',
+                    'status' => 'diajukan',
+                ],
+                [
+                    'tanggal' => '27 Nov 2026',
+                    'waktu' => '13.00 - 15.00',
+                    'nama' => 'Mikroskop Digital ×2',
+                    'keperluan' => 'Praktikum Biomedik',
+                    'status' => 'dipinjam',
+                ],
+                [
+                    'tanggal' => '25 Nov 2026',
+                    'waktu' => '10.00 - 12.00',
+                    'nama' => 'Laboratorium Jaringan',
+                    'keperluan' => 'Praktikum Jaringan Komputer',
+                    'status' => 'dikembalikan',
+                ],
+            ];
+        @endphp
+
+        <section class="overflow-hidden rounded-md border border-gray-200 bg-white">
+            <div class="flex items-center justify-between px-5 py-4">
+                <h2 class="text-base font-semibold text-gray-900">
+                    Peminjaman Terbaru
+                </h2>
+                <a href="{{ route('peminjaman.index') }}"
+                   class="text-sm font-medium text-blue-600 hover:text-blue-700">
+                    Lihat semua
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="border-y border-gray-200 bg-gray-50 text-xs font-semibold text-gray-500">
+                        <tr>
+                            <th class="px-5 py-3">Tanggal</th>
+                            <th class="px-5 py-3">Waktu</th>
+                            <th class="px-5 py-3">Ruang / Alat</th>
+                            <th class="px-5 py-3">Keperluan</th>
+                            <th class="px-5 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @foreach ($terbaru as $p)
+                            <tr class="hover:bg-gray-50">
+                                <td class="whitespace-nowrap px-5 py-3 text-gray-700">
+                                    {{ $p['tanggal'] }}
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3 text-gray-700">
+                                    {{ $p['waktu'] }}
+                                </td>
+                                <td class="px-5 py-3 font-medium text-gray-900">
+                                    {{ $p['nama'] }}
+                                </td>
+                                <td class="px-5 py-3 text-gray-700">
+                                    {{ $p['keperluan'] }}
+                                </td>
+                                <td class="whitespace-nowrap px-5 py-3">
+                                    <x-status-badge :status="$p['status']" />
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </x-app-layout>

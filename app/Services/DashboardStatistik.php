@@ -48,7 +48,8 @@ class DashboardStatistik
 
         $hitung = DB::table('peminjaman')
             ->selectRaw("$ekspresiBulan as bulan, COUNT(*) as total")
-            ->whereBetween('tanggal', [$awal->toDateString(), $akhir->toDateString()])
+            ->whereDate('tanggal', '>=', $awal->toDateString())
+            ->whereDate('tanggal', '<=', $akhir->toDateString())
             ->whereNotIn('status', self::STATUS_TIDAK_DIHITUNG)
             ->groupBy('bulan')
             ->pluck('total', 'bulan');

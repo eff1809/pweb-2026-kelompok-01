@@ -43,7 +43,7 @@
                         <div x-show="jenis === 'ruang'" class="space-y-4">
                             <div>
                                 <label for="ruang_id" class="block text-xs font-semibold uppercase tracking-wider text-gray-700">Form Peminjaman Ruang *</label>
-                                <select name="ruang_id" id="ruang_id" :required="jenis === 'ruang'"
+                                <select name="ruang_id" id="ruang_id" :required="jenis === 'ruang'" :disabled="jenis !== 'ruang'"
                                         class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 @error('ruang_id') border-red-300 @enderror">
                                     <option value="">Pilih ruang laboratorium...</option>
                                     @foreach ($ruang as $r)
@@ -64,22 +64,28 @@
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                                 <div class="sm:col-span-8">
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700">Pilih alat tersedia *</label>
-                                    <select :name="`alat[0][alat_id]`" :required="jenis === 'alat'"
-                                            class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <select :name="`alat[0][alat_id]`" :required="jenis === 'alat'" :disabled="jenis !== 'alat'"
+                                            class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 @error('alat.0.alat_id') border-red-300 @enderror">
                                         <option value="">Pilih alat...</option>
                                         @foreach ($alat as $a)
-                                            <option value="{{ $a->id }}">
+                                            <option value="{{ $a->id }}" @selected(old('alat.0.alat_id', request('alat_id')) == $a->id)>
                                                 {{ $a->nama }} (Kategori: {{ $a->kategori }} • Stok: {{ $a->jumlah_total }} unit)
                                             </option>
                                         @endforeach
                                     </select>
                                     <p class="mt-1 text-[11px] text-gray-400">Kategori: Peralatan Praktikum • Stok tersedia</p>
+                                    @error('alat.0.alat_id')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                                 <div class="sm:col-span-4">
                                     <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700">Jumlah alat *</label>
-                                    <input type="number" :name="`alat[0][jumlah]`" min="1" max="100" value="1" :required="jenis === 'alat'"
-                                           class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                    <input type="number" :name="`alat[0][jumlah]`" min="1" max="100" value="{{ old('alat.0.jumlah', 1) }}" :required="jenis === 'alat'" :disabled="jenis !== 'alat'"
+                                           class="mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 @error('alat.0.jumlah') border-red-300 @enderror">
                                     <p class="mt-1 text-[11px] text-gray-400">Diisi hanya untuk peminjaman alat</p>
+                                    @error('alat.0.jumlah')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
                                 </div>
                             </div>
                         </div>
@@ -178,7 +184,7 @@
                             </div>
                             <div>
                                 <span class="text-gray-400">Program studi</span>
-                                <p class="font-bold text-gray-800 mt-0.5">Sistem Informasi</p>
+                                <p class="font-bold text-gray-800 mt-0.5">Teknik Informatika</p>
                             </div>
                             <div>
                                 <span class="text-gray-400">Email</span>

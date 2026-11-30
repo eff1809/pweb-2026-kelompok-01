@@ -45,7 +45,7 @@
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
                         <div>
                             <label for="tanggal" class="block text-sm font-medium text-gray-700">Tanggal Penggunaan <span class="text-red-500">*</span></label>
-                            <input type="date" name="tanggal" id="tanggal" value="{{ old('tanggal', $peminjaman->tanggal) }}" required
+                            <input type="date" name="tanggal" id="tanggal" value="{{ old('tanggal', $peminjaman->tanggal?->format('Y-m-d')) }}" required
                                    min="{{ date('Y-m-d') }}"
                                    class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500 @error('tanggal') border-red-300 focus:border-red-500 focus:ring-red-500 @enderror">
                             @error('tanggal')

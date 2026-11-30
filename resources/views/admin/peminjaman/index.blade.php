@@ -96,7 +96,7 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <p class="font-medium text-gray-900">{{ $item->ruang ? $item->ruang->nama : '(Hanya Alat)' }}</p>
-                                    <p class="text-xs text-gray-500 font-mono">{{ substr($item->jam_mulai, 0, 5) }}–{{ substr($item->jam_selesai, 0, 5) }} WIB</p>
+                                    <p class="text-xs text-gray-500 font-mono">{{ substr($item->jam_mulai, 0, 5) }}–{{ substr($item->jam_selesai, 0, 5) }} WITA</p>
                                 </td>
                                 <td class="px-6 py-4">
                                     @if ($item->alat->isNotEmpty())

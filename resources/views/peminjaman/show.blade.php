@@ -94,7 +94,7 @@
                                 {{ \Illuminate\Support\Carbon::parse($peminjaman->tanggal)->translatedFormat('l, d F Y') }}
                             </p>
                             <p class="text-xs font-mono font-medium text-blue-600 mt-0.5">
-                                {{ substr($peminjaman->jam_mulai, 0, 5) }} - {{ substr($peminjaman->jam_selesai, 0, 5) }} WIB
+                                {{ substr($peminjaman->jam_mulai, 0, 5) }} - {{ substr($peminjaman->jam_selesai, 0, 5) }} WITA
                             </p>
                         </div>
 
@@ -110,11 +110,11 @@
                             @endif
                         </div>
 
-                        @if ($peminjaman->alasan_penolakan)
+                        @if ($peminjaman->catatan_admin)
                             <div class="rounded-lg bg-red-50 p-4 border border-red-200">
-                                <span class="text-xs font-bold text-red-800 uppercase tracking-wider">Alasan Penolakan:</span>
+                                <span class="text-xs font-bold text-red-800 uppercase tracking-wider">Catatan Admin / Alasan Penolakan:</span>
                                 <p class="mt-1 text-xs text-red-700 leading-relaxed">
-                                    {{ $peminjaman->alasan_penolakan }}
+                                    {{ $peminjaman->catatan_admin }}
                                 </p>
                             </div>
                         @endif

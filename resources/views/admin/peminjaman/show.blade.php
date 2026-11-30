@@ -57,7 +57,7 @@
                         {{ \Illuminate\Support\Carbon::parse($peminjaman->tanggal)->translatedFormat('l, d F Y') }}
                     </p>
                     <p class="text-xs font-mono font-bold text-blue-600 mt-0.5">
-                        {{ substr($peminjaman->jam_mulai, 0, 5) }} - {{ substr($peminjaman->jam_selesai, 0, 5) }} WIB
+                        {{ substr($peminjaman->jam_mulai, 0, 5) }} - {{ substr($peminjaman->jam_selesai, 0, 5) }} WITA
                     </p>
                 </div>
 

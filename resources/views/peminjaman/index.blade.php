@@ -111,23 +111,7 @@
                                             {{ $item->created_at?->translatedFormat('d M Y') ?? '-' }}
                                         </td>
                                         <td class="px-6 py-4 text-center">
-                                            @if ($item->status === \App\Models\Peminjaman::STATUS_DIAJUKAN)
-                                                <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
-                                                    Menunggu
-                                                </span>
-                                            @elseif (in_array($item->status, [\App\Models\Peminjaman::STATUS_DISETUJUI, \App\Models\Peminjaman::STATUS_DIPINJAM]))
-                                                <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-                                                    Disetujui
-                                                </span>
-                                            @elseif ($item->status === \App\Models\Peminjaman::STATUS_DITOLAK)
-                                                <span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                                                    Ditolak
-                                                </span>
-                                            @else
-                                                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600">
-                                                    {{ ucfirst($item->status) }}
-                                                </span>
-                                            @endif
+                                            <x-status-badge :status="$item->status" />
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             <a href="{{ route('peminjaman.show', $item) }}"

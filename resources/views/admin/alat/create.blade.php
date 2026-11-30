@@ -16,7 +16,7 @@
             <p class="mt-1 text-sm text-gray-500">Masukkan rincian informasi alat laboratorium baru ke inventaris sistem.</p>
         </div>
 
-        <form method="POST" action="{{ route('admin.alat.store') }}" class="p-6 space-y-6">
+        <form method="POST" action="{{ route('admin.alat.store') }}" enctype="multipart/form-data" class="p-6 space-y-6">
             @csrf
 
             <!-- Kode & Nama Alat -->
@@ -83,6 +83,9 @@
                 @enderror
                 <p class="mt-1 text-xs text-gray-500">Alat dalam kondisi Rusak Berat tidak dapat diajukan untuk peminjaman oleh mahasiswa.</p>
             </div>
+
+            <!-- Foto Alat -->
+            <x-input-foto label="Foto Alat" />
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
                 <a href="{{ route('admin.alat.index') }}"

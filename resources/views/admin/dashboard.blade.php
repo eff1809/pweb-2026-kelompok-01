@@ -16,35 +16,6 @@
         </div>
 
 
-        @php
-            $ringkasan = [
-                [
-                    'label' => 'Total Peminjaman',
-                    'nilai' => 128,
-                    'keterangan' => 'Seluruh pengajuan',
-                    'warna' => 'text-[#102B50]',
-                ],
-                [
-                    'label' => 'Menunggu Persetujuan',
-                    'nilai' => 12,
-                    'keterangan' => 'Perlu ditinjau',
-                    'warna' => 'text-amber-600',
-                ],
-                [
-                    'label' => 'Sedang Dipinjam',
-                    'nilai' => 9,
-                    'keterangan' => 'Belum dikembalikan',
-                    'warna' => 'text-blue-600',
-                ],
-                [
-                    'label' => 'Telah Dikembalikan',
-                    'nilai' => 96,
-                    'keterangan' => 'Selesai',
-                    'warna' => 'text-green-600',
-                ],
-            ];
-        @endphp
-
         <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($ringkasan as $item)
                 <div class="rounded-md border border-gray-200 bg-white p-5">
@@ -62,13 +33,6 @@
                 </div>
             @endforeach
         </section>
-        
-        @php
-            $grafikPeminjaman = [
-                'labels' => ['Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov'],
-                'values' => [12, 19, 15, 25, 20, 30],
-            ];
-        @endphp
 
         <section class="rounded-md border border-gray-200 bg-white p-5">
             <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -81,9 +45,11 @@
                     </p>
                 </div>
 
-                <span class="text-xs font-medium text-gray-400">
-                    Juni – November 2026
-                </span>
+                @if (! empty($rentangGrafik))
+                    <span class="text-xs font-medium text-gray-400">
+                        {{ $rentangGrafik }}
+                    </span>
+                @endif
             </div>
 
             <div class="mt-6 h-72">
@@ -96,38 +62,6 @@
                 ></canvas>
             </div>
         </section>
-
-                @php
-            $pengajuanTerbaru = [
-                [
-                    'id' => 'PJ-001',
-                    'mahasiswa' => 'Andi Saputra',
-                    'ruangan' => 'Laboratorium Komputer 1',
-                    'tanggal' => '29 Nov 2026',
-                    'waktu' => '09.00 - 11.00',
-                    'keperluan' => 'Praktikum Pemrograman Web',
-                    'status' => 'diajukan',
-                ],
-                [
-                    'id' => 'PJ-002',
-                    'mahasiswa' => 'Siti Rahma',
-                    'ruangan' => 'Laboratorium Jaringan',
-                    'tanggal' => '29 Nov 2026',
-                    'waktu' => '13.00 - 15.00',
-                    'keperluan' => 'Praktikum Jaringan Komputer',
-                    'status' => 'diajukan',
-                ],
-                [
-                    'id' => 'PJ-003',
-                    'mahasiswa' => 'Muhammad Fajar',
-                    'ruangan' => 'Laboratorium Multimedia',
-                    'tanggal' => '30 Nov 2026',
-                    'waktu' => '10.00 - 12.00',
-                    'keperluan' => 'Pengerjaan Proyek Multimedia',
-                    'status' => 'diajukan',
-                ],
-            ];
-        @endphp
 
         <section class="overflow-hidden rounded-md border border-gray-200 bg-white">
             <div class="flex flex-col gap-2 border-b border-gray-200 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -174,9 +108,9 @@
                         @forelse ($pengajuanTerbaru as $pengajuan)
                             <tr class="hover:bg-gray-50">
                                 <td class="whitespace-nowrap px-5 py-4">
-                                    <p class="text-sm font-medium text-gray-900">
+                                    <a href="{{ $pengajuan['url'] }}" class="text-sm font-medium text-gray-900 hover:text-blue-600 hover:underline">
                                         {{ $pengajuan['mahasiswa'] }}
-                                    </p>
+                                    </a>
                                     <p class="text-xs text-gray-400">
                                         {{ $pengajuan['id'] }}
                                     </p>

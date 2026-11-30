@@ -11,35 +11,6 @@
         </div>
 
 
-        @php
-            $ringkasan = [
-                [
-                    'label' => 'Total Pengajuan',
-                    'nilai' => 24,
-                    'ket' => 'Seluruh pengajuan Anda',
-                    'warna' => 'text-[#102B50]',
-                ],
-                [
-                    'label' => 'Menunggu Persetujuan',
-                    'nilai' => 5,
-                    'ket' => 'Belum diproses admin',
-                    'warna' => 'text-amber-600',
-                ],
-                [
-                    'label' => 'Sedang Dipinjam',
-                    'nilai' => 3,
-                    'ket' => 'Belum dikembalikan',
-                    'warna' => 'text-blue-600',
-                ],
-                [
-                    'label' => 'Selesai',
-                    'nilai' => 16,
-                    'ket' => 'Sudah dikembalikan',
-                    'warna' => 'text-green-600',
-                ],
-            ];
-        @endphp
-
         <section class="grid grid-cols-2 overflow-hidden rounded-md border border-gray-200 bg-white lg:grid-cols-4 lg:divide-x lg:divide-gray-200">
             @foreach ($ringkasan as $item)
                 <div class="p-5 {{ $loop->index < 2 ? 'border-b border-gray-200 lg:border-b-0' : '' }} {{ $loop->odd ? 'border-r border-gray-200 lg:border-r-0' : '' }}">
@@ -55,33 +26,6 @@
                 </div>
             @endforeach
         </section>
-
-
-        @php
-            $terbaru = [
-                [
-                    'tanggal' => '29 Nov 2026',
-                    'waktu' => '09.00 - 11.00',
-                    'nama' => 'Laboratorium Komputer 1',
-                    'keperluan' => 'Praktikum Pemrograman Web',
-                    'status' => 'diajukan',
-                ],
-                [
-                    'tanggal' => '27 Nov 2026',
-                    'waktu' => '13.00 - 15.00',
-                    'nama' => 'Mikroskop Digital ×2',
-                    'keperluan' => 'Praktikum Biomedik',
-                    'status' => 'dipinjam',
-                ],
-                [
-                    'tanggal' => '25 Nov 2026',
-                    'waktu' => '10.00 - 12.00',
-                    'nama' => 'Laboratorium Jaringan',
-                    'keperluan' => 'Praktikum Jaringan Komputer',
-                    'status' => 'dikembalikan',
-                ],
-            ];
-        @endphp
 
         <section class="overflow-hidden rounded-md border border-gray-200 bg-white">
             <div class="flex items-center justify-between px-5 py-4">
@@ -106,7 +50,7 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        @foreach ($terbaru as $p)
+                        @forelse ($terbaru as $p)
                             <tr class="hover:bg-gray-50">
                                 <td class="whitespace-nowrap px-5 py-3 text-gray-700">
                                     {{ $p['tanggal'] }}
@@ -115,7 +59,9 @@
                                     {{ $p['waktu'] }}
                                 </td>
                                 <td class="px-5 py-3 font-medium text-gray-900">
-                                    {{ $p['nama'] }}
+                                    <a href="{{ $p['url'] }}" class="hover:text-blue-600 hover:underline">
+                                        {{ $p['nama'] }}
+                                    </a>
                                 </td>
                                 <td class="px-5 py-3 text-gray-700">
                                     {{ $p['keperluan'] }}
@@ -124,7 +70,13 @@
                                     <x-status-badge :status="$p['status']" />
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" class="px-5 py-8 text-center text-sm text-gray-500">
+                                    Belum ada pengajuan peminjaman.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

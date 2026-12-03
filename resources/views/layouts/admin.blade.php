@@ -33,7 +33,7 @@
             ['label' => 'Data Ruang', 'href' => route('admin.ruang.index'),          'active' => request()->routeIs('admin.ruang.*'),      'icon' => 'room'],
             ['label' => 'Data Alat',  'href' => route('admin.alat.index'),           'active' => request()->routeIs('admin.alat.*'),       'icon' => 'flask'],
             ['label' => 'Peminjaman', 'href' => route('admin.peminjaman.index'),     'active' => request()->routeIs('admin.peminjaman.*'), 'icon' => 'clipboard'],
-            ['label' => 'Laporan',    'href' => route('admin.laporan.peminjaman.pdf'), 'active' => false,                                  'icon' => 'document', 'newTab' => true],
+            ['label' => 'Laporan',    'href' => route('admin.laporan.peminjaman.pdf', ['preview' => 1]), 'active' => false,                                  'icon' => 'document', 'newTab' => true],
         ];
     @endphp
 

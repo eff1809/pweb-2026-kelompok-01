@@ -10,6 +10,7 @@
         'room'      => 'M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4',
         'flask'     => 'M9 3h6M10 3v6.5L5 19a1.5 1.5 0 001.3 2.2h11.4A1.5 1.5 0 0019 19l-5-9.5V3',
         'clipboard' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6M9 12h6M9 16h4',
+        'document'  => 'M7 3h7l5 5v13H7V3zM14 3v5h5M10 13h6M10 17h6',
         'user'      => 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21a8 8 0 0116 0',
         'logout'    => 'M17 16l4-4m0 0l-4-4m4 4H9m4 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1',
     ];
@@ -21,6 +22,7 @@
             ['label' => 'Data Ruang', 'href' => $tautan('admin.ruang.index'),      'active' => request()->routeIs('admin.ruang.*'),      'icon' => 'room'],
             ['label' => 'Data Alat',  'href' => $tautan('admin.alat.index'),       'active' => request()->routeIs('admin.alat.*'),       'icon' => 'flask'],
             ['label' => 'Peminjaman', 'href' => $tautan('admin.peminjaman.index'), 'active' => request()->routeIs('admin.peminjaman.*'), 'icon' => 'clipboard'],
+            ['label' => 'Laporan',    'href' => Route::has('admin.laporan.peminjaman.pdf') ? route('admin.laporan.peminjaman.pdf', ['preview' => 1]) : '#', 'active' => false, 'icon' => 'document', 'newTab' => true],
         ];
     } else {
         $peranLabel = 'Mahasiswa';
@@ -58,6 +60,7 @@
     <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         @foreach ($menu as $item)
             <a href="{{ $item['href'] }}"
+               @if (! empty($item['newTab'])) target="_blank" rel="noopener" @endif
                @if ($item['active']) aria-current="page" @endif
                class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition
                       {{ $item['active'] ? 'bg-blue-600 text-white' : 'text-blue-100/80 hover:bg-white/10 hover:text-white' }}">

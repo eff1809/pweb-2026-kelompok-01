@@ -24,14 +24,14 @@
     <!-- Filter & Pencarian -->
     <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
         <form method="GET" action="{{ route('admin.peminjaman.index') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
-            <div class="sm:col-span-4 lg:col-span-5">
+            <div class="sm:col-span-6 lg:col-span-4">
                 <label for="q" class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Cari Peminjam / Keperluan</label>
                 <input type="text" name="q" id="q" value="{{ $filter['q'] ?? '' }}"
                        placeholder="Cari nama peminjam, NIM, atau keperluan..."
                        class="mt-1 block w-full rounded-lg border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:ring-blue-500">
             </div>
 
-            <div class="sm:col-span-3 lg:col-span-3">
+            <div class="sm:col-span-6 lg:col-span-2">
                 <label for="status" class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Status</label>
                 <select name="status" id="status"
                         class="mt-1 block w-full rounded-lg border-gray-300 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
@@ -42,9 +42,15 @@
                 </select>
             </div>
 
-            <div class="sm:col-span-3 lg:col-span-2">
+            <div class="sm:col-span-5 lg:col-span-2">
                 <label for="dari" class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Dari Tanggal</label>
                 <input type="date" name="dari" id="dari" value="{{ $filter['dari'] ?? '' }}"
+                       class="mt-1 block w-full rounded-lg border-gray-300 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
+            </div>
+
+            <div class="sm:col-span-5 lg:col-span-2">
+                <label for="sampai" class="block text-xs font-semibold uppercase tracking-wider text-gray-500">Sampai Tanggal</label>
+                <input type="date" name="sampai" id="sampai" value="{{ $filter['sampai'] ?? '' }}"
                        class="mt-1 block w-full rounded-lg border-gray-300 text-sm text-gray-900 focus:border-blue-500 focus:ring-blue-500">
             </div>
 

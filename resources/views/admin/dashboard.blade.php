@@ -41,7 +41,7 @@
                         Statistik Peminjaman
                     </h2>
                     <p class="text-sm text-gray-500">
-                        Jumlah peminjaman dalam 6 bulan terakhir
+                        Jumlah peminjaman dalam 6 bulan terakhir (tidak termasuk ditolak &amp; dibatalkan)
                     </p>
                 </div>
 

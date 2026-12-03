@@ -70,4 +70,32 @@ class RegistrationTest extends TestCase
         // PERIKSA: pendaftar TIDAK berhasil login
         $this->assertGuest();
     }
+
+    public function test_validasi_registrasi_menampilkan_pesan_bahasa_indonesia(): void
+    {
+        User::factory()->create(['email' => 'sudahada@example.com']);
+
+        // S1-03 (email duplikat) & S1-06 (password < 8 karakter)
+        $this->post('/register', [
+            'name' => 'Mahasiswa Uji',
+            'nim' => 'D121241088',
+            'email' => 'sudahada@example.com',
+            'password' => '12345',
+            'password_confirmation' => '12345',
+        ])->assertSessionHasErrors([
+            'email' => 'Email sudah terdaftar.',
+            'password' => 'Password minimal 8 karakter.',
+        ]);
+
+        // S1-05 (konfirmasi password tidak cocok)
+        $this->post('/register', [
+            'name' => 'Mahasiswa Uji',
+            'nim' => 'D121241089',
+            'email' => 'baru@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'berbeda123',
+        ])->assertSessionHasErrors([
+            'password' => 'Konfirmasi password tidak cocok.',
+        ]);
+    }
 }

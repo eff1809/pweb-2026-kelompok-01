@@ -92,7 +92,7 @@
                    class="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none">
                     Batal
                 </a>
-                <button type="submit"
+                <button type="submit" formnovalidate
                         class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     Simpan Alat
                 </button>

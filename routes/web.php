@@ -13,10 +13,10 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'prevent-back-history'])
     ->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Halaman khusus Admin Lab
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'prevent-back-history', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
@@ -56,7 +56,7 @@ Route::middleware(['auth', 'role:admin'])
     });
 
 // Halaman khusus Mahasiswa
-Route::middleware(['auth', 'role:mahasiswa'])
+Route::middleware(['auth', 'prevent-back-history', 'role:mahasiswa'])
     ->group(function () {
         // Pengajuan peminjaman dan riwayat
         Route::get('/peminjaman', [Mahasiswa\PeminjamanController::class, 'index'])->name('peminjaman.index');

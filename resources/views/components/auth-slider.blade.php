@@ -66,7 +66,7 @@
                             <p class="mt-4 rounded-md bg-green-500/20 px-3 py-2 text-center text-sm text-green-200">{{ session('status') }}</p>
                         @endif
 
-                        <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
+                        <form method="POST" action="{{ route('login') }}" novalidate class="mt-8 space-y-5">
                             @csrf
 
                             <div>
@@ -129,7 +129,7 @@
                         <h1 class="text-center text-4xl font-extrabold text-white md:text-5xl">Create Account</h1>
                         <p class="mt-1 text-center text-sm text-white">Daftar sebagai mahasiswa untuk mengajukan peminjaman.</p>
 
-                        <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-4">
+                        <form method="POST" action="{{ route('register') }}" novalidate class="mt-8 space-y-4">
                             @csrf
 
                             <div>

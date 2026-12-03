@@ -34,12 +34,28 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $response = $this->post('/login', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
 
         $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'email' => 'Email atau password yang dimasukkan tidak sesuai.',
+        ]);
+    }
+
+    public function test_login_dengan_email_tidak_terdaftar_menampilkan_pesan_bahasa_indonesia(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'belumterdaftar@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors([
+            'email' => 'Email atau password yang dimasukkan tidak sesuai.',
+        ]);
     }
 
     public function test_users_can_logout(): void
@@ -50,5 +66,21 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
         $response->assertRedirect('/');
+    }
+
+    public function test_halaman_terproteksi_mengirim_header_anti_cache(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertOk();
+        $cacheControl = (string) $response->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-cache', $cacheControl);
+        $this->assertStringContainsString('no-store', $cacheControl);
+        $this->assertStringContainsString('max-age=0', $cacheControl);
+        $this->assertStringContainsString('must-revalidate', $cacheControl);
+        $response->assertHeader('Pragma', 'no-cache');
+        $response->assertHeader('Expires', 'Sat, 01 Jan 1990 00:00:00 GMT');
     }
 }

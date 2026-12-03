@@ -16,7 +16,7 @@
             <p class="mt-1 text-sm text-gray-500">Lengkapi formulir di bawah ini untuk menambahkan ruangan baru ke dalam sistem.</p>
         </div>
 
-        <form method="POST" action="{{ route('admin.ruang.store') }}" class="p-6 space-y-6">
+        <form method="POST" action="{{ route('admin.ruang.store') }}" enctype="multipart/form-data" class="p-6 space-y-6">
             @csrf
 
             <!-- Nama Ruang -->
@@ -76,6 +76,9 @@
                     <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
                 @enderror
             </div>
+
+            <!-- Foto Ruang -->
+            <x-input-foto label="Foto Ruang" />
 
             <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
                 <a href="{{ route('admin.ruang.index') }}"

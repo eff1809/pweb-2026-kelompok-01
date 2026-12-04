@@ -67,14 +67,36 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4 rounded-lg bg-gray-50 p-4 border border-gray-100">
+                <div class="grid grid-cols-3 gap-3 rounded-lg bg-gray-50 p-4 border border-gray-100">
                     <div>
-                        <p class="text-xs text-gray-500">Jumlah Total Unit</p>
+                        <p class="text-xs text-gray-500">Jumlah Total</p>
                         <p class="mt-1 text-lg font-bold text-gray-900">{{ $alat->jumlah_total }} Unit</p>
                     </div>
                     <div>
                         <p class="text-xs text-gray-500">Sedang Dipinjam</p>
                         <p class="mt-1 text-lg font-bold text-amber-600">{{ $alat->jumlahSedangDipinjam() }} Unit</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500">Tersedia</p>
+                        <p class="mt-1 text-lg font-bold text-green-600">{{ $alat->jumlahTersedia() }} Unit</p>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-gray-500">Rincian Kondisi Alat</span>
+                    <div class="mt-2 grid grid-cols-3 gap-3">
+                        <div class="rounded-lg border border-green-200 bg-green-50/60 p-3">
+                            <p class="text-xs font-medium text-green-700">Baik</p>
+                            <p class="mt-1 text-base font-bold text-green-800">{{ $alat->jumlah_baik }} Unit</p>
+                        </div>
+                        <div class="rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+                            <p class="text-xs font-medium text-amber-700">Rusak Ringan</p>
+                            <p class="mt-1 text-base font-bold text-amber-800">{{ $alat->jumlah_rusak_ringan }} Unit</p>
+                        </div>
+                        <div class="rounded-lg border border-red-200 bg-red-50/60 p-3">
+                            <p class="text-xs font-medium text-red-700">Rusak Berat</p>
+                            <p class="mt-1 text-base font-bold text-red-800">{{ $alat->jumlah_rusak_berat }} Unit</p>
+                        </div>
                     </div>
                 </div>
 

@@ -22,7 +22,7 @@ class DashboardController extends Controller
             return $this->dashboardAdmin($statistik);
         }
 
-        return $this->dashboardMahasiswa($user);
+        return $this->dashboardMahasiswa($user, $statistik);
     }
 
     private function dashboardAdmin(DashboardStatistik $statistik): View
@@ -58,6 +58,12 @@ class DashboardController extends Controller
                 'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIKEMBALIKAN] ?? 0),
                 'keterangan' => 'Selesai',
                 'warna' => 'text-green-600',
+            ],
+            [
+                'label' => 'Ditolak',
+                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DITOLAK] ?? 0),
+                'keterangan' => 'Pengajuan tidak disetujui',
+                'warna' => 'text-red-600',
             ],
         ];
 
@@ -98,40 +104,9 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function dashboardMahasiswa(User $user): View
+    private function dashboardMahasiswa(User $user, DashboardStatistik $statistik): View
     {
-        $hitungStatus = Peminjaman::query()
-            ->where('user_id', $user->id)
-            ->selectRaw('status, COUNT(*) as total')
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $ringkasan = [
-            [
-                'label' => 'Total Pengajuan',
-                'nilai' => (int) $hitungStatus->sum(),
-                'ket' => 'Seluruh pengajuan Anda',
-                'warna' => 'text-[#102B50]',
-            ],
-            [
-                'label' => 'Menunggu Persetujuan',
-                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIAJUKAN] ?? 0),
-                'ket' => 'Belum diproses admin',
-                'warna' => 'text-amber-600',
-            ],
-            [
-                'label' => 'Sedang Dipinjam',
-                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIPINJAM] ?? 0),
-                'ket' => 'Belum dikembalikan',
-                'warna' => 'text-blue-600',
-            ],
-            [
-                'label' => 'Selesai',
-                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIKEMBALIKAN] ?? 0),
-                'ket' => 'Sudah dikembalikan',
-                'warna' => 'text-green-600',
-            ],
-        ];
+        $ringkasan = $statistik->ringkasanMahasiswa($user);
 
         $terbaru = Peminjaman::query()
             ->with(['ruang', 'alat'])

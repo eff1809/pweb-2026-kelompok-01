@@ -65,6 +65,7 @@ class DashboardTest extends TestCase
         $this->assertSame(1, $ringkasan['Menunggu Persetujuan']);
         $this->assertSame(1, $ringkasan['Sedang Dipinjam']);
         $this->assertSame(1, $ringkasan['Telah Dikembalikan']);
+        $this->assertSame(1, $ringkasan['Ditolak']);
 
         $grafik = $response->viewData('grafikPeminjaman');
         $this->assertCount(6, $grafik['labels']);
@@ -109,7 +110,8 @@ class DashboardTest extends TestCase
         $this->assertSame(2, $ringkasan['Total Pengajuan']);
         $this->assertSame(1, $ringkasan['Menunggu Persetujuan']);
         $this->assertSame(0, $ringkasan['Sedang Dipinjam']);
-        $this->assertSame(1, $ringkasan['Selesai']);
+        $this->assertSame(1, $ringkasan['Dikembalikan']);
+        $this->assertSame(0, $ringkasan['Ditolak']);
     }
 
     public function test_dashboard_mahasiswa_baru_tampil_rapi_saat_belum_ada_peminjaman(): void

@@ -6,36 +6,11 @@
         </div>
     </x-slot>
 
-    @php
-        $userPeminjaman = $peminjaman->items();
-        $totalSemua = $peminjaman->total();
-        $menungguCount = \App\Models\Peminjaman::where('user_id', auth()->id())->where('status', \App\Models\Peminjaman::STATUS_DIAJUKAN)->count();
-        $disetujuiCount = \App\Models\Peminjaman::where('user_id', auth()->id())->whereIn('status', [\App\Models\Peminjaman::STATUS_DISETUJUI, \App\Models\Peminjaman::STATUS_DIPINJAM])->count();
-        $ditolakCount = \App\Models\Peminjaman::where('user_id', auth()->id())->where('status', \App\Models\Peminjaman::STATUS_DITOLAK)->count();
-    @endphp
-
     <div class="py-6">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- 4 Stat Cards Sesuai Figma (Total Peminjaman, Menunggu, Disetujui, Ditolak) -->
-            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <span class="text-xs font-medium text-gray-500">Total Peminjaman</span>
-                    <p class="mt-2 text-2xl font-bold text-gray-900">{{ $totalSemua }}</p>
-                </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <span class="text-xs font-medium text-gray-500">Menunggu Persetujuan</span>
-                    <p class="mt-2 text-2xl font-bold text-amber-600">{{ $menungguCount }}</p>
-                </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <span class="text-xs font-medium text-gray-500">Disetujui</span>
-                    <p class="mt-2 text-2xl font-bold text-green-600">{{ $disetujuiCount }}</p>
-                </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <span class="text-xs font-medium text-gray-500">Ditolak</span>
-                    <p class="mt-2 text-2xl font-bold text-red-600">{{ $ditolakCount }}</p>
-                </div>
-            </div>
+            <!-- Ringkasan Stat Cards (sama dengan Dashboard Mahasiswa) -->
+            <x-ringkasan-peminjaman :ringkasan="$ringkasan" />
 
             <!-- Search & Filter Bar Sesuai Figma -->
             <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">

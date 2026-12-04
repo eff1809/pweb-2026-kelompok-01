@@ -2,14 +2,63 @@
 
 namespace App\Services;
 
+use App\Models\Peminjaman;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Query agregat untuk dashboard Admin (dipakai grafik Chart.js).
+ * Query agregat untuk dashboard Admin (dipakai grafik Chart.js) dan ringkasan Mahasiswa.
  */
 class DashboardStatistik
 {
+    /**
+     * Ringkasan kartu statistik peminjaman milik seorang Mahasiswa.
+     * Dipakai bersama di Dashboard Mahasiswa dan Riwayat Peminjaman agar selalu seragam.
+     *
+     * @return array<int, array{label: string, nilai: int, ket: string, warna: string}>
+     */
+    public function ringkasanMahasiswa(User $user): array
+    {
+        $hitungStatus = Peminjaman::query()
+            ->where('user_id', $user->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            [
+                'label' => 'Total Pengajuan',
+                'nilai' => (int) $hitungStatus->sum(),
+                'ket' => 'Seluruh pengajuan Anda',
+                'warna' => 'text-[#102B50]',
+            ],
+            [
+                'label' => 'Menunggu Persetujuan',
+                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIAJUKAN] ?? 0),
+                'ket' => 'Belum diproses admin',
+                'warna' => 'text-amber-600',
+            ],
+            [
+                'label' => 'Sedang Dipinjam',
+                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIPINJAM] ?? 0),
+                'ket' => 'Belum dikembalikan',
+                'warna' => 'text-blue-600',
+            ],
+            [
+                'label' => 'Dikembalikan',
+                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DIKEMBALIKAN] ?? 0),
+                'ket' => 'Sudah dikembalikan',
+                'warna' => 'text-green-600',
+            ],
+            [
+                'label' => 'Ditolak',
+                'nilai' => (int) ($hitungStatus[Peminjaman::STATUS_DITOLAK] ?? 0),
+                'ket' => 'Pengajuan tidak disetujui',
+                'warna' => 'text-red-600',
+            ],
+        ];
+    }
     /** Urutan alur status, dipakai supaya grafik status selalu berurutan dan lengkap. */
     public const URUTAN_STATUS = [
         'diajukan', 'disetujui', 'dipinjam', 'dikembalikan', 'ditolak', 'dibatalkan',

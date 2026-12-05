@@ -27,7 +27,7 @@
                 <div class="w-full sm:w-56">
                     <select name="status" onchange="this.form.submit()"
                             class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <option value="">Semua ketersediaan</option>
+                        <option value="">Semua</option>
                         @foreach ($daftarStatus as $key => $label)
                             <option value="{{ $key }}" @selected(($filter['status'] ?? '') === $key)>{{ $label }}</option>
                         @endforeach

@@ -27,7 +27,7 @@
                 <div class="w-full sm:w-56">
                     <select name="kondisi" onchange="this.form.submit()"
                             class="w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-700 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <option value="">Semua ketersediaan</option>
+                        <option value="">Semua</option>
                         @foreach ($daftarKondisi as $key => $label)
                             <option value="{{ $key }}" @selected(($filter['kondisi'] ?? '') === $key)>{{ $label }}</option>
                         @endforeach
@@ -75,10 +75,10 @@
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400">ALAT</span>
                                 <h3 class="mt-1 text-base font-bold text-gray-900">{{ $item->nama }}</h3>
                                 <p class="mt-1 text-xs text-gray-500">Kategori: {{ $item->kategori }}</p>
-                                <p class="mt-1 text-xs text-gray-600">Stok tersedia: {{ max(0, $item->jumlah_total - $item->jumlahSedangDipinjam()) }} unit</p>
+                                <p class="mt-1 text-xs text-gray-600">Stok tersedia: {{ $item->jumlahTersedia() }} unit</p>
 
                                 <div class="mt-6 flex items-center justify-between pt-3 border-t border-gray-100">
-                                    @if ($item->bisaDipinjam() && ($item->jumlah_total - $item->jumlahSedangDipinjam()) > 0)
+                                    @if ($item->bisaDipinjam() && $item->jumlahTersedia() > 0)
                                         <span class="inline-flex items-center rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
                                             Tersedia
                                         </span>

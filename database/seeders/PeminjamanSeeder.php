@@ -88,36 +88,137 @@ class PeminjamanSeeder extends Seeder
 
         foreach ($data as [$idx, $ruang, $hari, $mulai, $selesai, $keperluan, $status, $catatan, $alat]) {
             $tanggal = Carbon::today()->addDays($hari);
-
-            // Waktu pengajuan selalu di masa lalu dan sebelum waktu diproses
             $dibuat = Carbon::today()->addDays(min($hari - 3, -1))->setTime(10, 0);
-            $diproses = in_array($status, ['disetujui', 'ditolak', 'dipinjam', 'dikembalikan'], true);
-            $sudahDipinjam = in_array($status, ['dipinjam', 'dikembalikan'], true);
 
-            $peminjamanId = DB::table('peminjaman')->insertGetId([
-                'user_id' => $mahasiswa[$idx % $mahasiswa->count()]->id,
-                'ruang_id' => $ruang ? $ruangId[$ruang] : null,
-                'tanggal' => $tanggal->toDateString(),
-                'jam_mulai' => $mulai.':00',
-                'jam_selesai' => $selesai.':00',
-                'keperluan' => $keperluan,
-                'status' => $status,
-                'catatan_admin' => $catatan,
-                'diproses_oleh' => $diproses ? $admin->id : null,
-                'diproses_pada' => $diproses ? $dibuat->copy()->addHours(4) : null,
-                'dipinjam_pada' => $sudahDipinjam ? $this->jam($tanggal, $mulai, -5) : null,
-                'dikembalikan_pada' => $status === 'dikembalikan' ? $this->jam($tanggal, $selesai, 5) : null,
-                'created_at' => $dibuat,
-                'updated_at' => $dibuat,
-            ]);
+            $this->simpanPeminjaman(
+                mahasiswa: $mahasiswa[$idx % $mahasiswa->count()],
+                admin: $admin,
+                ruangId: $ruang ? $ruangId[$ruang] : null,
+                tanggal: $tanggal,
+                dibuat: $dibuat,
+                mulai: $mulai,
+                selesai: $selesai,
+                keperluan: $keperluan,
+                status: $status,
+                catatan: $catatan,
+                alat: $alat,
+                petaAlatId: $alatId,
+            );
+        }
 
-            foreach ($alat as $kode => $jumlah) {
-                DB::table('peminjaman_alat')->insert([
-                    'peminjaman_id' => $peminjamanId,
-                    'alat_id' => $alatId[$kode],
-                    'jumlah' => $jumlah,
-                ]);
+        // ---- Data historis 5 bulan sebelumnya agar grafik 6 bulan terakhir melengkung naik-turun ----
+        $ruangTersedia = [
+            'Lab Pemrograman Dasar',
+            'Lab Jaringan Komputer',
+            'Lab Basis Data',
+            'Lab Rekayasa Perangkat Lunak',
+            'Lab Multimedia',
+        ];
+        $keperluanHistoris = [
+            'Praktikum pemrograman terstruktur',
+            'Konfigurasi jaringan dan simulasi routing',
+            'Pengujian basis data relasional',
+            'Pengambilan data sensor praktikum IoT',
+            'Produksi video dokumentasi praktikum',
+            'Riset tugas akhir dan pengujian alat ukur',
+            'Pelatihan teknis anggota laboratorium',
+        ];
+        $paketAlatHistoris = [
+            ['MCU-001' => 2, 'MCU-004' => 2],
+            ['NET-001' => 1, 'NET-002' => 1],
+            ['INS-001' => 2, 'INS-002' => 1],
+            ['PRS-001' => 1],
+            ['KOM-001' => 3],
+            [],
+        ];
+
+        // Jumlah peminjaman per bulan (5 bulan lalu s.d. 1 bulan lalu) dibuat bervariasi: 5 -> 11 -> 6 -> 14 -> 8
+        $jumlahPerBulanLalu = [
+            5 => 5,
+            4 => 11,
+            3 => 6,
+            2 => 14,
+            1 => 8,
+        ];
+
+        $counter = 0;
+        foreach ($jumlahPerBulanLalu as $bulanLalu => $jumlah) {
+            $awalBulan = Carbon::today()->startOfMonth()->subMonths($bulanLalu);
+
+            for ($i = 0; $i < $jumlah; $i++) {
+                $tanggal = $awalBulan->copy()->addDays(($i * 2) % 25 + 1);
+                $dibuat = $tanggal->copy()->subDays(2)->setTime(9, 30);
+                $pakaiRuang = ($counter % 3) !== 2;
+                $namaRuang = $pakaiRuang ? $ruangTersedia[$counter % count($ruangTersedia)] : null;
+                $alat = $paketAlatHistoris[$counter % count($paketAlatHistoris)];
+                if ($namaRuang === null && $alat === []) {
+                    $alat = ['MCU-001' => 2];
+                }
+
+                $this->simpanPeminjaman(
+                    mahasiswa: $mahasiswa[$counter % $mahasiswa->count()],
+                    admin: $admin,
+                    ruangId: $namaRuang ? $ruangId[$namaRuang] : null,
+                    tanggal: $tanggal,
+                    dibuat: $dibuat,
+                    mulai: ($i % 2 === 0) ? '09:00' : '13:00',
+                    selesai: ($i % 2 === 0) ? '12:00' : '16:00',
+                    keperluan: $keperluanHistoris[$counter % count($keperluanHistoris)],
+                    status: 'dikembalikan',
+                    catatan: null,
+                    alat: $alat,
+                    petaAlatId: $alatId,
+                );
+
+                $counter++;
             }
+        }
+    }
+
+    /**
+     * @param  array<string, int>  $alat
+     * @param  \Illuminate\Support\Collection<string, int>  $petaAlatId
+     */
+    private function simpanPeminjaman(
+        User $mahasiswa,
+        User $admin,
+        ?int $ruangId,
+        Carbon $tanggal,
+        Carbon $dibuat,
+        string $mulai,
+        string $selesai,
+        string $keperluan,
+        string $status,
+        ?string $catatan,
+        array $alat,
+        $petaAlatId,
+    ): void {
+        $diproses = in_array($status, ['disetujui', 'ditolak', 'dipinjam', 'dikembalikan'], true);
+        $sudahDipinjam = in_array($status, ['dipinjam', 'dikembalikan'], true);
+
+        $peminjamanId = DB::table('peminjaman')->insertGetId([
+            'user_id' => $mahasiswa->id,
+            'ruang_id' => $ruangId,
+            'tanggal' => $tanggal->toDateString(),
+            'jam_mulai' => $mulai.':00',
+            'jam_selesai' => $selesai.':00',
+            'keperluan' => $keperluan,
+            'status' => $status,
+            'catatan_admin' => $catatan,
+            'diproses_oleh' => $diproses ? $admin->id : null,
+            'diproses_pada' => $diproses ? $dibuat->copy()->addHours(4) : null,
+            'dipinjam_pada' => $sudahDipinjam ? $this->jam($tanggal, $mulai, -5) : null,
+            'dikembalikan_pada' => $status === 'dikembalikan' ? $this->jam($tanggal, $selesai, 5) : null,
+            'created_at' => $dibuat,
+            'updated_at' => $dibuat,
+        ]);
+
+        foreach ($alat as $kode => $jumlah) {
+            DB::table('peminjaman_alat')->insert([
+                'peminjaman_id' => $peminjamanId,
+                'alat_id' => $petaAlatId[$kode],
+                'jumlah' => $jumlah,
+            ]);
         }
     }
 

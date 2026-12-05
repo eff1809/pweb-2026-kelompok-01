@@ -35,6 +35,9 @@ class Alat extends Model
         'kode',
         'kategori',
         'jumlah_total',
+        'jumlah_baik',
+        'jumlah_rusak_ringan',
+        'jumlah_rusak_berat',
         'kondisi',
         'foto',
     ];
@@ -43,7 +46,26 @@ class Alat extends Model
     {
         return [
             'jumlah_total' => 'integer',
+            'jumlah_baik' => 'integer',
+            'jumlah_rusak_ringan' => 'integer',
+            'jumlah_rusak_berat' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (self $alat): void {
+            if (
+                $alat->jumlah_baik === null
+                && $alat->jumlah_rusak_ringan === null
+                && $alat->jumlah_rusak_berat === null
+            ) {
+                $total = (int) ($alat->jumlah_total ?? 0);
+                $alat->jumlah_baik = $alat->kondisi === self::KONDISI_BAIK ? $total : 0;
+                $alat->jumlah_rusak_ringan = $alat->kondisi === self::KONDISI_RUSAK_RINGAN ? $total : 0;
+                $alat->jumlah_rusak_berat = $alat->kondisi === self::KONDISI_RUSAK_BERAT ? $total : 0;
+            }
+        });
     }
 
     /** Alat rusak berat tidak dapat dipinjam (aturan A3). */
@@ -88,5 +110,15 @@ class Alat extends Model
         return (int) $this->peminjaman()
             ->where('peminjaman.status', Peminjaman::STATUS_DIPINJAM)
             ->sum('peminjaman_alat.jumlah');
+    }
+
+    /** Jumlah unit alat yang saat ini tersedia untuk dipinjam. */
+    public function jumlahTersedia(): int
+    {
+        if (! $this->bisaDipinjam()) {
+            return 0;
+        }
+
+        return max(0, $this->jumlah_total - $this->jumlahSedangDipinjam());
     }
 }

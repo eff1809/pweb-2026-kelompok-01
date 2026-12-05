@@ -7,6 +7,7 @@ use App\Http\Requests\PeminjamanRequest;
 use App\Models\Alat;
 use App\Models\Peminjaman;
 use App\Models\Ruang;
+use App\Services\DashboardStatistik;
 use App\Services\KetersediaanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ use Illuminate\View\View;
  */
 class PeminjamanController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, DashboardStatistik $statistik): View
     {
         $status = $request->query('status');
         $statusValid = is_string($status) && array_key_exists($status, Peminjaman::DAFTAR_STATUS)
@@ -36,6 +37,7 @@ class PeminjamanController extends Controller
 
         return view('peminjaman.index', [
             'peminjaman' => $peminjaman,
+            'ringkasan' => $statistik->ringkasanMahasiswa($request->user()),
             'daftarStatus' => Peminjaman::DAFTAR_STATUS,
             'filter' => [
                 'status' => $statusValid,

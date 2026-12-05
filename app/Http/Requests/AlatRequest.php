@@ -51,6 +51,9 @@ class AlatRequest extends FormRequest
                 },
             ],
             'kondisi' => ['required', Rule::in(array_keys(Alat::DAFTAR_KONDISI))],
+            'jumlah_baik' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'jumlah_rusak_ringan' => ['nullable', 'integer', 'min:0', 'max:1000'],
+            'jumlah_rusak_berat' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'foto' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'hapus_foto' => ['nullable', 'boolean'],
         ];

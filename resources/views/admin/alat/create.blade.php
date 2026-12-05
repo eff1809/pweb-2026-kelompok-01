@@ -84,6 +84,28 @@
                 <p class="mt-1 text-xs text-gray-500">Alat dalam kondisi Rusak Berat tidak dapat diajukan untuk peminjaman oleh mahasiswa.</p>
             </div>
 
+            <!-- Rincian Jumlah Per Kondisi -->
+            <div>
+                <span class="block text-sm font-medium text-gray-700">Rincian Jumlah Berdasarkan Kondisi</span>
+                <div class="mt-2 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <div>
+                        <label for="jumlah_baik" class="block text-xs font-medium text-green-700">Baik</label>
+                        <input type="number" name="jumlah_baik" id="jumlah_baik" value="{{ old('jumlah_baik', 1) }}" min="0" max="1000"
+                               class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="jumlah_rusak_ringan" class="block text-xs font-medium text-amber-700">Rusak Ringan</label>
+                        <input type="number" name="jumlah_rusak_ringan" id="jumlah_rusak_ringan" value="{{ old('jumlah_rusak_ringan', 0) }}" min="0" max="1000"
+                               class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label for="jumlah_rusak_berat" class="block text-xs font-medium text-red-700">Rusak Berat</label>
+                        <input type="number" name="jumlah_rusak_berat" id="jumlah_rusak_berat" value="{{ old('jumlah_rusak_berat', 0) }}" min="0" max="1000"
+                               class="mt-1 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+                </div>
+            </div>
+
             <!-- Foto Alat -->
             <x-input-foto label="Foto Alat" />
 

@@ -33,7 +33,7 @@ LABORA adalah aplikasi web berbasis **Laravel 12** untuk mengelola inventaris da
 
 Pastikan perangkat sudah terpasang:
 
-- **PHP** >= 8.2 (dengan ekstensi standar Laravel: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `gd`/`fileinfo`)
+- **PHP** >= 8.3 (dengan ekstensi standar Laravel: `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `gd`/`fileinfo`)
 - **Composer** >= 2.x
 - **Node.js** >= 18.x dan **npm**
 - **MySQL** atau **MariaDB**

@@ -6,10 +6,75 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Mahasiswa;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RuangController;
+use App\Models\Alat;
+use App\Models\Ruang;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function () {
-    return view('welcome');
+    $statistik = [
+        'alat' => 128,
+        'ruang' => 8,
+        'kategori' => 12,
+    ];
+    $katalogSorotan = [];
+
+    try {
+        if (Schema::hasTable('alat') && Schema::hasTable('ruang')) {
+            $jumlahAlat = (int) Alat::sum('jumlah_total');
+            $jumlahRuang = Ruang::where('status', '!=', Ruang::STATUS_NONAKTIF)->count();
+            $jumlahKategori = Alat::query()->distinct()->count('kategori');
+
+            if ($jumlahAlat > 0 || $jumlahRuang > 0) {
+                $statistik = [
+                    'alat' => $jumlahAlat,
+                    'ruang' => $jumlahRuang,
+                    'kategori' => $jumlahKategori,
+                ];
+            }
+
+            $alatPertama = Alat::orderBy('id')->first();
+            $ruangPertama = Ruang::where('status', Ruang::STATUS_TERSEDIA)->orderBy('id')->first();
+            $alatKedua = Alat::orderBy('id')->skip(1)->first();
+
+            if ($alatPertama) {
+                $katalogSorotan[] = [
+                    'kode' => '01 / '.strtoupper($alatPertama->kategori),
+                    'nama' => $alatPertama->nama,
+                    'deskripsi' => "Kode aset {$alatPertama->kode} dengan total {$alatPertama->jumlah_total} unit tersedia untuk praktikum dan penelitian.",
+                    'jenis' => 'Alat laboratorium',
+                    'url' => route('alat.show', $alatPertama),
+                ];
+            }
+
+            if ($ruangPertama) {
+                $katalogSorotan[] = [
+                    'kode' => '02 / RUANG LAB',
+                    'nama' => $ruangPertama->nama,
+                    'deskripsi' => $ruangPertama->deskripsi ?: "{$ruangPertama->lokasi} dengan kapasitas {$ruangPertama->kapasitas} orang.",
+                    'jenis' => 'Ruang laboratorium',
+                    'url' => route('ruang.show', $ruangPertama),
+                ];
+            }
+
+            if ($alatKedua) {
+                $katalogSorotan[] = [
+                    'kode' => '03 / '.strtoupper($alatKedua->kategori),
+                    'nama' => $alatKedua->nama,
+                    'deskripsi' => "Kode aset {$alatKedua->kode} dengan total {$alatKedua->jumlah_total} unit siap digunakan untuk kegiatan lab.",
+                    'jenis' => 'Alat laboratorium',
+                    'url' => route('alat.show', $alatKedua),
+                ];
+            }
+        }
+    } catch (Throwable) {
+        // Gunakan data tampilan bawaan bila database belum dimigrasi.
+    }
+
+    return view('welcome', [
+        'statistik' => $statistik,
+        'katalogSorotan' => $katalogSorotan,
+    ]);
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
